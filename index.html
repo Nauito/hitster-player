@@ -2,986 +2,746 @@
 <!DOCTYPE html>
 <html lang="ca">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111111">
-  <title>HITSTER - Spotify Player</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>HITSTER - Spotify Player</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #111;
-      color: white;
-      font-family: Arial, Helvetica, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 430px;
-      text-align: center;
-      background: #1d1d1d;
-      border: 1px solid #333;
-      border-radius: 24px;
-      padding: 28px 20px;
-      box-shadow: 0 15px 50px rgba(0,0,0,.4);
-    }
-
-    .logo {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: 5px;
-      color: #1ed760;
-      margin-bottom: 5px;
-    }
-
-    .subtitle {
-      color: #aaa;
-      font-size: 13px;
-      letter-spacing: 2px;
-      margin-bottom: 30px;
-    }
-
-    .disc {
-      width: 190px;
-      height: 190px;
-      margin: 0 auto 25px;
-      border-radius: 50%;
-      background:
-        repeating-radial-gradient(
-          circle,
-          #222 0px,
-          #222 3px,
-          #333 4px,
-          #222 5px
-        );
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border: 5px solid #333;
-      animation: spin 5s linear infinite;
-      animation-play-state: paused;
-    }
-
-    .disc.playing {
-      animation-play-state: running;
-    }
-
-    .disc-center {
-      width: 65px;
-      height: 65px;
-      border-radius: 50%;
-      background: #1ed760;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #111;
-      font-size: 20px;
-      font-weight: bold;
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .status {
-      color: #1ed760;
-      font-size: 14px;
-      min-height: 20px;
-      margin-bottom: 18px;
-    }
-
-    .timer {
-      font-size: 42px;
-      font-weight: bold;
-      margin: 10px 0 25px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    button {
-      width: 100%;
-      border: none;
-      border-radius: 14px;
-      padding: 17px;
-      margin-top: 12px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: .2s;
-    }
-
-    button:disabled {
-      opacity: .35;
-      cursor: not-allowed;
-    }
-
-    .spotify-button {
-      background: #1ed760;
-      color: #111;
-    }
-
-    .main-button {
-      background: #1ed760;
-      color: #111;
-    }
-
-    .reveal-button {
-      background: #fff;
-      color: #111;
-    }
-
-    .secondary-button {
-      background: #333;
-      color: white;
-    }
-
-    button:not(:disabled):active {
-      transform: scale(.97);
-    }
-
-    #answer {
-      background: #292929;
-      border: 1px solid #444;
-      border-radius: 16px;
-      padding: 20px 12px;
-      margin-top: 25px;
-      text-align: center;
-    }
-
-    #answer[hidden] {
-      display: none !important;
-    }
-
-    #answer:not([hidden]) {
-      display: block !important;
-    }
-
-    .answer-label {
-      color: #1ed760;
-      font-size: 12px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      margin: 0 0 12px;
-    }
-
-    #answerTitle {
-      font-size: 24px;
-      margin: 0 0 8px;
-      overflow-wrap: anywhere;
-    }
-
-    #answerArtist {
-      font-size: 17px;
-      color: #ddd;
-      margin: 0 0 8px;
-      overflow-wrap: anywhere;
-    }
-
-    #answerYear {
-      font-size: 22px;
-      color: #1ed760;
-      font-weight: bold;
-      margin: 0;
-    }
-
-    .counter {
-      color: #888;
-      font-size: 12px;
-      margin-top: 22px;
-    }
-
-    .note {
-      color: #777;
-      font-size: 11px;
-      line-height: 1.5;
-      margin-top: 20px;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;background:#111;color:white;
+  font-family:Arial,Helvetica,sans-serif;
+  display:flex;justify-content:center;align-items:center;padding:20px
+}
+.container{
+  width:100%;max-width:430px;text-align:center;
+  background:#1d1d1d;border:1px solid #333;
+  border-radius:24px;padding:28px 20px;
+  box-shadow:0 15px 50px rgba(0,0,0,.4)
+}
+.logo{font-size:42px;font-weight:900;letter-spacing:5px;color:#1ed760}
+.subtitle{color:#aaa;font-size:13px;letter-spacing:2px;margin-bottom:30px}
+.disc{
+  width:190px;height:190px;margin:0 auto 25px;border-radius:50%;
+  background:repeating-radial-gradient(circle,#222 0px,#222 3px,#333 4px,#222 5px);
+  display:flex;justify-content:center;align-items:center;border:5px solid #333;
+  animation:spin 5s linear infinite;animation-play-state:paused
+}
+.disc.playing{animation-play-state:running}
+.disc-center{
+  width:65px;height:65px;border-radius:50%;background:#1ed760;
+  display:flex;justify-content:center;align-items:center;
+  color:#111;font-size:20px;font-weight:bold
+}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.status{color:#1ed760;font-size:14px;min-height:20px;margin-bottom:18px}
+.timer{font-size:42px;font-weight:bold;margin:10px 0 25px;font-variant-numeric:tabular-nums}
+button{
+  width:100%;border:0;border-radius:14px;padding:17px;margin-top:12px;
+  font-size:16px;font-weight:bold;cursor:pointer;transition:.2s
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+.spotify-button,.main-button{background:#1ed760;color:#111}
+.reveal-button{background:white;color:#111}
+button:not(:disabled):active{transform:scale(.97)}
+#answer{
+  background:#292929;border:1px solid #444;border-radius:16px;
+  padding:20px 12px;margin-top:25px;text-align:center
+}
+#answer[hidden]{display:none!important}
+#answer:not([hidden]){display:block!important}
+.answer-label{color:#1ed760;font-size:12px;font-weight:bold;letter-spacing:2px}
+#answerTitle{font-size:24px;margin:12px 0 8px;overflow-wrap:anywhere}
+#answerArtist{font-size:17px;color:#ddd;margin:0 0 8px;overflow-wrap:anywhere}
+#answerYear{font-size:22px;color:#1ed760;font-weight:bold;margin:0}
+.counter{color:#888;font-size:12px;margin-top:22px}
+.note{color:#777;font-size:11px;line-height:1.5;margin-top:20px}
+</style>
 </head>
 
 <body>
+<main class="container">
 
-  <main class="container">
+  <div class="logo">HITSTER</div>
+  <div class="subtitle">MUSIC PARTY GAME</div>
 
-    <div class="logo">HITSTER</div>
-    <div class="subtitle">MUSIC PARTY GAME</div>
+  <div class="disc" id="disc">
+    <div class="disc-center">H</div>
+  </div>
 
-    <div class="disc" id="disc">
-      <div class="disc-center">H</div>
-    </div>
+  <div class="status" id="status">Connecta el teu Spotify Premium</div>
+  <div class="timer" id="timer">00:10</div>
 
-    <div class="status" id="status">
-      Connecta el teu Spotify Premium
-    </div>
+  <button class="spotify-button" id="loginButton" onclick="loginSpotify()">
+    CONNECTAR AMB SPOTIFY
+  </button>
 
-    <div class="timer" id="timer">00:10</div>
+  <button class="main-button" id="playButton"
+    onclick="handleMainButton()" disabled>
+    COMENÇAR
+  </button>
 
-    <button
-      class="spotify-button"
-      id="loginButton"
-      onclick="loginSpotify()">
-      CONNECTAR AMB SPOTIFY
-    </button>
+  <button class="reveal-button" id="revealButton"
+    onclick="revealAnswer()" disabled>
+    REVELAR RESPOSTA
+  </button>
 
-    <button
-      class="main-button"
-      id="playButton"
-      onclick="handleMainButton()"
-      disabled>
-      COMENÇAR
-    </button>
+  <section id="answer" hidden>
+    <p class="answer-label">RESPOSTA CORRECTA</p>
+    <h2 id="answerTitle"></h2>
+    <p id="answerArtist"></p>
+    <p id="answerYear"></p>
+  </section>
 
-    <button
-      class="reveal-button"
-      id="revealButton"
-      onclick="revealAnswer()"
-      disabled>
-      REVELAR RESPOSTA
-    </button>
+  <div class="counter" id="counter">CANÇONS: 0 / 5</div>
 
-    <section id="answer" hidden>
-      <p class="answer-label">RESPOSTA CORRECTA</p>
-      <h2 id="answerTitle"></h2>
-      <p id="answerArtist"></p>
-      <p id="answerYear"></p>
-    </section>
+  <div class="note">
+    Fragments aleatoris de 10 segons.
+    Necessites Spotify Premium.
+  </div>
 
-    <div class="counter" id="counter">
-      CANÇONS: 0 / 5
-    </div>
+</main>
 
-    <div class="note">
-      Reproducció automàtica de fragments de 10 segons.
-      Necessites Spotify Premium.
-    </div>
+<script>
+// ==========================================
+// CONFIGURACIÓ
+// ==========================================
 
-  </main>
+const CLIENT_ID = "d295032a5f9d41788ef6cb090fd2290c";
 
-  <script>
-    // ==========================================
-    // CONFIGURACIÓ
-    // ==========================================
+const REDIRECT_URI =
+  "https://nauito.github.io/hitster-player/";
 
-    const CLIENT_ID = "d295032a5f9d41788ef6cb090fd2290c";
+const CLIP_SECONDS = 10;
 
-    // Ha de coincidir EXACTAMENT amb la Redirect URI
-    // configurada al panell de Spotify.
-    const REDIRECT_URI =
-      "https://nauito.github.io/hitster-player/";
+const SCOPES = [
+  "streaming",
+  "user-read-email",
+  "user-read-private",
+  "user-modify-playback-state",
+  "user-read-playback-state"
+];
 
-    const CLIP_SECONDS = 10;
+// ==========================================
+// CANÇONS
+// duration_ms = durada aproximada en mil·lisegons
+// ==========================================
 
-    const SCOPES = [
-      "streaming",
-      "user-read-email",
-      "user-read-private",
-      "user-modify-playback-state",
-      "user-read-playback-state"
-    ];
+const songs = [
+  {
+    id:"4uLU6hMCjMI75M1A2tKUQC",
+    title:"Never Gonna Give You Up",
+    artist:"Rick Astley",
+    year:1987,
+    duration_ms:213000
+  },
+  {
+    id:"003vvx7Niy0yvhvHt4a68B",
+    title:"Mr. Brightside",
+    artist:"The Killers",
+    year:2003,
+    duration_ms:222000
+  },
+  {
+    id:"0VjIjW4GlUZAMYd2vXMi3b",
+    title:"Blinding Lights",
+    artist:"The Weeknd",
+    year:2019,
+    duration_ms:200000
+  },
+  {
+    id:"2Foc5Q5nNiosCNqttzHof",
+    title:"Get Lucky",
+    artist:"Daft Punk",
+    year:2013,
+    duration_ms:369000
+  },
+  {
+    id:"5ChkMS8OtdzJeqyybCc9R5",
+    title:"Billie Jean",
+    artist:"Michael Jackson",
+    year:1982,
+    duration_ms:294000
+  }
+];
 
-    // ==========================================
-    // CANÇONS DE PROVA
-    // ==========================================
-    // Pots ampliar aquesta llista fins a 200 cançons.
-    // Cada cançó necessita el seu ID de Spotify,
-    // títol, artista i any.
+// ==========================================
+// VARIABLES
+// ==========================================
 
-    const songs = [
-      {
-        id: "4uLU6hMCjMI75M1A2tKUQC",
-        title: "Never Gonna Give You Up",
-        artist: "Rick Astley",
-        year: 1987
-      },
-      {
-        id: "003vvx7Niy0yvhvHt4a68B",
-        title: "Mr. Brightside",
-        artist: "The Killers",
-        year: 2003
-      },
-      {
-        id: "0VjIjW4GlUZAMYd2vXMi3b",
-        title: "Blinding Lights",
-        artist: "The Weeknd",
-        year: 2019
-      },
-      {
-        id: "2Foc5Q5nqNiosCNqttzHof",
-        title: "Get Lucky",
-        artist: "Daft Punk",
-        year: 2013
-      },
-      {
-        id: "5ChkMS8OtdzJeqyybCc9R5",
-        title: "Billie Jean",
-        artist: "Michael Jackson",
-        year: 1982
-      }
-    ];
+let accessToken = null;
+let tokenExpiresAt = 0;
+let refreshToken = null;
+let player = null;
+let deviceId = null;
+let sdkReady = false;
 
-    // ==========================================
-    // VARIABLES
-    // ==========================================
+let currentTrack = null;
+let shuffledSongs = [];
+let playedCount = 0;
+let clipTimer = null;
+let secondsRemaining = CLIP_SECONDS;
+let answerRevealed = false;
 
-    let accessToken = null;
-    let tokenExpiresAt = 0;
-    let refreshToken = null;
+const statusEl = document.getElementById("status");
+const timerEl = document.getElementById("timer");
+const playButton = document.getElementById("playButton");
+const revealButton = document.getElementById("revealButton");
+const loginButton = document.getElementById("loginButton");
+const answerEl = document.getElementById("answer");
+const answerTitle = document.getElementById("answerTitle");
+const answerArtist = document.getElementById("answerArtist");
+const answerYear = document.getElementById("answerYear");
+const counterEl = document.getElementById("counter");
+const discEl = document.getElementById("disc");
 
-    let player = null;
-    let deviceId = null;
-    let sdkReady = false;
+// ==========================================
+// UTILITATS
+// ==========================================
 
-    let currentTrack = null;
-    let shuffledSongs = [];
-    let playedCount = 0;
+function setStatus(message){
+  statusEl.textContent = message;
+}
 
-    let clipTimer = null;
-    let secondsRemaining = CLIP_SECONDS;
+function updateTimer(){
+  timerEl.textContent =
+    "00:" + String(secondsRemaining).padStart(2,"0");
+}
 
-    let isPlaying = false;
-    let answerRevealed = false;
+function updateCounter(){
+  counterEl.textContent =
+    "CANÇONS: " + playedCount + " / " + songs.length;
+}
 
-    // ==========================================
-    // ELEMENTS HTML
-    // ==========================================
+function shuffle(array){
+  const result = [...array];
 
-    const statusEl = document.getElementById("status");
-    const timerEl = document.getElementById("timer");
-    const playButton = document.getElementById("playButton");
-    const revealButton = document.getElementById("revealButton");
-    const loginButton = document.getElementById("loginButton");
-    const answerEl = document.getElementById("answer");
-    const answerTitle = document.getElementById("answerTitle");
-    const answerArtist = document.getElementById("answerArtist");
-    const answerYear = document.getElementById("answerYear");
-    const counterEl = document.getElementById("counter");
-    const discEl = document.getElementById("disc");
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
 
-    // ==========================================
-    // UTILITATS
-    // ==========================================
+  return result;
+}
 
-    function setStatus(message) {
-      statusEl.textContent = message;
+function createNewDeck(){
+  shuffledSongs=shuffle(songs);
+  playedCount=0;
+  updateCounter();
+}
+
+function clearClipTimer(){
+  if(clipTimer){
+    clearInterval(clipTimer);
+    clipTimer=null;
+  }
+}
+
+function resetAnswer(){
+  answerTitle.textContent="";
+  answerArtist.textContent="";
+  answerYear.textContent="";
+  answerEl.hidden=true;
+  answerRevealed=false;
+  revealButton.disabled=true;
+}
+
+// ==========================================
+// SPOTIFY OAUTH PKCE
+// ==========================================
+
+function base64UrlEncode(buffer){
+  const bytes=new Uint8Array(buffer);
+  let binary="";
+
+  bytes.forEach(byte=>{
+    binary+=String.fromCharCode(byte);
+  });
+
+  return btoa(binary)
+    .replace(/\+/g,"-")
+    .replace(/\//g,"_")
+    .replace(/=+$/,"");
+}
+
+function randomString(length){
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const values=crypto.getRandomValues(new Uint8Array(length));
+
+  return Array.from(values)
+    .map(value=>chars[value%chars.length])
+    .join("");
+}
+
+async function createCodeChallenge(verifier){
+  const data=new TextEncoder().encode(verifier);
+  const digest=await crypto.subtle.digest("SHA-256",data);
+  return base64UrlEncode(digest);
+}
+
+async function loginSpotify(){
+  try{
+    setStatus("Preparant connexió amb Spotify...");
+
+    const verifier=randomString(64);
+    const challenge=await createCodeChallenge(verifier);
+
+    sessionStorage.setItem("spotify_verifier",verifier);
+
+    const params=new URLSearchParams({
+      client_id:CLIENT_ID,
+      response_type:"code",
+      redirect_uri:REDIRECT_URI,
+      code_challenge_method:"S256",
+      code_challenge:challenge,
+      scope:SCOPES.join(" "),
+      state:randomString(20)
+    });
+
+    window.location.href=
+      "https://accounts.spotify.com/authorize?"+params.toString();
+
+  }catch(error){
+    console.error(error);
+    setStatus("No s'ha pogut iniciar la connexió.");
+  }
+}
+
+async function exchangeCodeForToken(code){
+  const verifier=sessionStorage.getItem("spotify_verifier");
+
+  if(!verifier){
+    throw new Error("Falta el codi de verificació PKCE.");
+  }
+
+  const body=new URLSearchParams({
+    client_id:CLIENT_ID,
+    grant_type:"authorization_code",
+    code:code,
+    redirect_uri:REDIRECT_URI,
+    code_verifier:verifier
+  });
+
+  const response=await fetch(
+    "https://accounts.spotify.com/api/token",
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:body
     }
+  );
 
-    function updateTimer() {
-      timerEl.textContent =
-        "00:" + String(secondsRemaining).padStart(2, "0");
+  const data=await response.json();
+
+  if(!response.ok){
+    throw new Error(data.error_description||data.error||"Error d'autenticació");
+  }
+
+  saveTokens(data);
+  sessionStorage.removeItem("spotify_verifier");
+
+  window.history.replaceState({},document.title,REDIRECT_URI);
+}
+
+function saveTokens(data){
+  accessToken=data.access_token;
+  tokenExpiresAt=Date.now()+data.expires_in*1000;
+
+  if(data.refresh_token){
+    refreshToken=data.refresh_token;
+  }
+
+  localStorage.setItem("hitster_spotify_tokens",JSON.stringify({
+    access_token:accessToken,
+    expires_at:tokenExpiresAt,
+    refresh_token:refreshToken
+  }));
+}
+
+function loadSavedTokens(){
+  try{
+    const saved=JSON.parse(
+      localStorage.getItem("hitster_spotify_tokens")
+    );
+
+    if(!saved)return;
+
+    accessToken=saved.access_token;
+    tokenExpiresAt=saved.expires_at||0;
+    refreshToken=saved.refresh_token||null;
+
+  }catch(error){
+    console.error(error);
+  }
+}
+
+async function refreshAccessToken(){
+  if(!refreshToken){
+    throw new Error("Cal tornar a connectar Spotify.");
+  }
+
+  const body=new URLSearchParams({
+    client_id:CLIENT_ID,
+    grant_type:"refresh_token",
+    refresh_token:refreshToken
+  });
+
+  const response=await fetch(
+    "https://accounts.spotify.com/api/token",
+    {
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:body
     }
+  );
 
-    function updateCounter() {
-      counterEl.textContent =
-        "CANÇONS: " + playedCount + " / " + songs.length;
+  const data=await response.json();
+
+  if(!response.ok){
+    throw new Error(data.error_description||data.error||"Error renovant el token");
+  }
+
+  saveTokens(data);
+}
+
+async function ensureValidToken(){
+  if(!accessToken){
+    throw new Error("No estàs connectat a Spotify.");
+  }
+
+  if(Date.now()>tokenExpiresAt-60000){
+    await refreshAccessToken();
+  }
+
+  return accessToken;
+}
+
+// ==========================================
+// SPOTIFY API
+// ==========================================
+
+async function spotifyRequest(url,options={}){
+  const token=await ensureValidToken();
+
+  const response=await fetch(url,{
+    ...options,
+    headers:{
+      "Authorization":"Bearer "+token,
+      "Content-Type":"application/json",
+      ...(options.headers||{})
     }
+  });
 
-    function shuffle(array) {
-      const result = [...array];
+  if(!response.ok){
+    const message=await response.text();
+    throw new Error("Spotify API ("+response.status+"): "+message);
+  }
 
-      for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-      }
+  if(response.status===204)return null;
 
-      return result;
+  return response.json();
+}
+
+// ==========================================
+// SPOTIFY PLAYER SDK
+// ==========================================
+
+function loadSpotifySDK(){
+  window.onSpotifyWebPlaybackSDKReady=function(){
+    sdkReady=true;
+
+    if(accessToken){
+      connectSpotifyPlayer();
     }
+  };
 
-    function createNewDeck() {
-      shuffledSongs = shuffle(songs);
-      playedCount = 0;
-      updateCounter();
-    }
+  const script=document.createElement("script");
+  script.src="https://sdk.scdn.co/spotify-player.js";
+  script.async=true;
+  script.onerror=()=>setStatus("No s'ha pogut carregar Spotify Player.");
 
-    function clearClipTimer() {
-      if (clipTimer) {
-        clearInterval(clipTimer);
-        clipTimer = null;
-      }
-    }
+  document.body.appendChild(script);
+}
 
-    function resetAnswer() {
-      answerTitle.textContent = "";
-      answerArtist.textContent = "";
-      answerYear.textContent = "";
-      answerEl.hidden = true;
-      answerRevealed = false;
-      revealButton.disabled = true;
-    }
+async function connectSpotifyPlayer(){
+  if(!sdkReady||!accessToken||player)return;
 
-    // ==========================================
-    // SPOTIFY OAUTH PKCE
-    // ==========================================
+  try{
+    setStatus("Connectant amb Spotify...");
 
-    function base64UrlEncode(arrayBuffer) {
-      const bytes = new Uint8Array(arrayBuffer);
-      let binary = "";
+    player=new Spotify.Player({
+      name:"HITSTER Player",
+      volume:0.8,
 
-      bytes.forEach(byte => {
-        binary += String.fromCharCode(byte);
-      });
-
-      return btoa(binary)
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_")
-        .replace(/=+$/, "");
-    }
-
-    function randomString(length) {
-      const chars =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-      const values = crypto.getRandomValues(
-        new Uint8Array(length)
-      );
-
-      return Array.from(values)
-        .map(value => chars[value % chars.length])
-        .join("");
-    }
-
-    async function createCodeChallenge(verifier) {
-      const data = new TextEncoder().encode(verifier);
-
-      const digest = await crypto.subtle.digest(
-        "SHA-256",
-        data
-      );
-
-      return base64UrlEncode(digest);
-    }
-
-    async function loginSpotify() {
-      try {
-        setStatus("Preparant connexió amb Spotify...");
-
-        const verifier = randomString(64);
-        const challenge = await createCodeChallenge(verifier);
-
-        sessionStorage.setItem("spotify_verifier", verifier);
-
-        const params = new URLSearchParams({
-          client_id: CLIENT_ID,
-          response_type: "code",
-          redirect_uri: REDIRECT_URI,
-          code_challenge_method: "S256",
-          code_challenge: challenge,
-          scope: SCOPES.join(" "),
-          state: randomString(20)
-        });
-
-        window.location.href =
-          "https://accounts.spotify.com/authorize?" +
-          params.toString();
-
-      } catch (error) {
-        console.error(error);
-        setStatus("No s'ha pogut iniciar la connexió.");
-      }
-    }
-
-    async function exchangeCodeForToken(code) {
-      const verifier =
-        sessionStorage.getItem("spotify_verifier");
-
-      if (!verifier) {
-        throw new Error("Falta el codi de verificació PKCE.");
-      }
-
-      const body = new URLSearchParams({
-        client_id: CLIENT_ID,
-        grant_type: "authorization_code",
-        code: code,
-        redirect_uri: REDIRECT_URI,
-        code_verifier: verifier
-      });
-
-      const response = await fetch(
-        "https://accounts.spotify.com/api/token",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          body: body
+      getOAuthToken:async callback=>{
+        try{
+          callback(await ensureValidToken());
+        }catch(error){
+          console.error(error);
+          setStatus(error.message);
         }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.error_description || data.error || "Error d'autenticació"
-        );
       }
+    });
 
-      saveTokens(data);
-      sessionStorage.removeItem("spotify_verifier");
+    player.addListener("ready",async({device_id})=>{
+      deviceId=device_id;
 
-      // Neteja el codi de l'adreça del navegador.
-      window.history.replaceState(
-        {},
-        document.title,
-        REDIRECT_URI
-      );
-    }
-
-    function saveTokens(data) {
-      accessToken = data.access_token;
-
-      tokenExpiresAt =
-        Date.now() + (data.expires_in * 1000);
-
-      if (data.refresh_token) {
-        refreshToken = data.refresh_token;
-      }
-
-      const saved = {
-        access_token: accessToken,
-        expires_at: tokenExpiresAt,
-        refresh_token: refreshToken
-      };
-
-      localStorage.setItem(
-        "hitster_spotify_tokens",
-        JSON.stringify(saved)
-      );
-    }
-
-    function loadSavedTokens() {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem("hitster_spotify_tokens")
-        );
-
-        if (!saved) return;
-
-        accessToken = saved.access_token;
-        tokenExpiresAt = saved.expires_at || 0;
-        refreshToken = saved.refresh_token || null;
-
-      } catch (error) {
-        console.error("Error carregant tokens:", error);
-      }
-    }
-
-    async function refreshAccessToken() {
-      if (!refreshToken) {
-        throw new Error("Cal tornar a connectar Spotify.");
-      }
-
-      const body = new URLSearchParams({
-        client_id: CLIENT_ID,
-        grant_type: "refresh_token",
-        refresh_token: refreshToken
-      });
-
-      const response = await fetch(
-        "https://accounts.spotify.com/api/token",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          body: body
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.error_description || data.error || "Error renovant el token"
-        );
-      }
-
-      saveTokens(data);
-    }
-
-    async function ensureValidToken() {
-      if (!accessToken) {
-        throw new Error("No estàs connectat a Spotify.");
-      }
-
-      if (Date.now() > tokenExpiresAt - 60000) {
-        await refreshAccessToken();
-      }
-
-      return accessToken;
-    }
-
-    // ==========================================
-    // SPOTIFY WEB API
-    // ==========================================
-
-    async function spotifyRequest(url, options = {}) {
-      const token = await ensureValidToken();
-
-      const response = await fetch(url, {
-        ...options,
-        headers: {
-          "Authorization": "Bearer " + token,
-          "Content-Type": "application/json",
-          ...(options.headers || {})
-        }
-      });
-
-      if (!response.ok) {
-        const message = await response.text();
-
-        throw new Error(
-          "Spotify API (" + response.status + "): " + message
-        );
-      }
-
-      if (response.status === 204) {
-        return null;
-      }
-
-      return response.json();
-    }
-
-    // ==========================================
-    // SPOTIFY WEB PLAYBACK SDK
-    // ==========================================
-
-    function loadSpotifySDK() {
-      window.onSpotifyWebPlaybackSDKReady = function() {
-        sdkReady = true;
-
-        if (accessToken) {
-          connectSpotifyPlayer();
-        }
-      };
-
-      const script = document.createElement("script");
-      script.src = "https://sdk.scdn.co/spotify-player.js";
-      script.async = true;
-
-      script.onerror = function() {
-        setStatus("No s'ha pogut carregar Spotify Player.");
-      };
-
-      document.body.appendChild(script);
-    }
-
-    async function connectSpotifyPlayer() {
-      if (!sdkReady || !accessToken || player) return;
-
-      try {
-        setStatus("Connectant amb Spotify...");
-
-        player = new Spotify.Player({
-          name: "HITSTER Player",
-          volume: 0.8,
-
-          getOAuthToken: async callback => {
-            try {
-              const token = await ensureValidToken();
-              callback(token);
-            } catch (error) {
-              console.error(error);
-              setStatus(error.message);
-            }
+      try{
+        await spotifyRequest(
+          "https://api.spotify.com/v1/me/player",
+          {
+            method:"PUT",
+            body:JSON.stringify({
+              device_ids:[deviceId],
+              play:false
+            })
           }
-        });
-
-        player.addListener("ready", async ({ device_id }) => {
-          deviceId = device_id;
-
-          try {
-            await spotifyRequest(
-              "https://api.spotify.com/v1/me/player",
-              {
-                method: "PUT",
-                body: JSON.stringify({
-                  device_ids: [deviceId],
-                  play: false
-                })
-              }
-            );
-
-            setStatus("Spotify connectat correctament!");
-            loginButton.textContent = "SPOTIFY CONNECTAT";
-            loginButton.disabled = true;
-            playButton.disabled = false;
-
-          } catch (error) {
-            console.error(error);
-            setStatus(
-              "Reproductor preparat. Prem COMENÇAR per continuar."
-            );
-            loginButton.textContent = "SPOTIFY CONNECTAT";
-            loginButton.disabled = true;
-            playButton.disabled = false;
-          }
-        });
-
-        player.addListener("not_ready", () => {
-          deviceId = null;
-          setStatus("El reproductor de Spotify no està disponible.");
-        });
-
-        player.addListener("initialization_error", ({ message }) => {
-          console.error(message);
-          setStatus("Error inicialitzant Spotify: " + message);
-        });
-
-        player.addListener("authentication_error", ({ message }) => {
-          console.error(message);
-          setStatus("Error d'autenticació. Torna a connectar Spotify.");
-        });
-
-        player.addListener("account_error", ({ message }) => {
-          console.error(message);
-          setStatus("Cal un compte Spotify Premium.");
-        });
-
-        const connected = await player.connect();
-
-        if (!connected) {
-          setStatus("No s'ha pogut connectar el reproductor.");
-        }
-
-      } catch (error) {
-        console.error(error);
-        setStatus("Error connectant Spotify: " + error.message);
+        );
+      }catch(error){
+        console.warn(error);
       }
+
+      setStatus("Spotify connectat correctament!");
+      loginButton.textContent="SPOTIFY CONNECTAT";
+      loginButton.disabled=true;
+      playButton.disabled=false;
+    });
+
+    player.addListener("not_ready",()=>{
+      deviceId=null;
+      setStatus("El reproductor de Spotify no està disponible.");
+    });
+
+    player.addListener("initialization_error",({message})=>{
+      setStatus("Error inicialitzant Spotify: "+message);
+    });
+
+    player.addListener("authentication_error",({message})=>{
+      setStatus("Error d'autenticació: "+message);
+    });
+
+    player.addListener("account_error",({message})=>{
+      setStatus("Cal un compte Spotify Premium: "+message);
+    });
+
+    const connected=await player.connect();
+
+    if(!connected){
+      setStatus("No s'ha pogut connectar el reproductor.");
     }
 
-    // ==========================================
-    // REPRODUCCIÓ
-    // ==========================================
+  }catch(error){
+    console.error(error);
+    setStatus("Error connectant Spotify: "+error.message);
+  }
+}
 
-    async function playTrack(track) {
-      if (!deviceId) {
-        throw new Error(
-          "El reproductor encara no està preparat. Espera uns segons."
-        );
-      }
+// ==========================================
+// REPRODUCCIÓ ALEATÒRIA
+// ==========================================
 
-      await spotifyRequest(
-        "https://api.spotify.com/v1/me/player/play?device_id=" +
-          encodeURIComponent(deviceId),
-        {
-          method: "PUT",
-          body: JSON.stringify({
-            uris: ["spotify:track:" + track.id],
-            position_ms: 0
-          })
-        }
-      );
+async function playTrack(track){
+  if(!deviceId){
+    throw new Error("El reproductor encara no està preparat.");
+  }
 
-      isPlaying = true;
-      discEl.classList.add("playing");
+  // Escollim un segon aleatori de la cançó.
+  const durationSeconds=Math.floor(track.duration_ms/1000);
 
-      secondsRemaining = CLIP_SECONDS;
+  const minStart=10;
+  const maxStart=Math.max(
+    minStart,
+    durationSeconds-CLIP_SECONDS-5
+  );
+
+  const randomStart=Math.floor(
+    Math.random()*(maxStart-minStart+1)
+  )+minStart;
+
+  const positionMs=randomStart*1000;
+
+  console.log(
+    "Cançó:",track.title,
+    "| Inici del fragment:",randomStart,"segons"
+  );
+
+  await spotifyRequest(
+    "https://api.spotify.com/v1/me/player/play?device_id="+
+      encodeURIComponent(deviceId),
+    {
+      method:"PUT",
+      body:JSON.stringify({
+        uris:["spotify:track:"+track.id],
+        position_ms:positionMs
+      })
+    }
+  );
+
+  discEl.classList.add("playing");
+  secondsRemaining=CLIP_SECONDS;
+  updateTimer();
+
+  startClipTimer();
+}
+
+async function pauseTrack(){
+  clearClipTimer();
+
+  try{
+    if(player){
+      await player.pause();
+    }
+  }catch(error){
+    console.error("Error pausant:",error);
+  }
+
+  discEl.classList.remove("playing");
+}
+
+function startClipTimer(){
+  clearClipTimer();
+
+  clipTimer=setInterval(async()=>{
+    secondsRemaining--;
+    updateTimer();
+
+    if(secondsRemaining<=0){
+      secondsRemaining=0;
       updateTimer();
-
-      startClipTimer();
-    }
-
-    async function pauseTrack() {
-      clearClipTimer();
-
-      try {
-        if (player) {
-          await player.pause();
-        }
-      } catch (error) {
-        console.error("No s'ha pogut pausar:", error);
-      }
-
-      isPlaying = false;
-      discEl.classList.remove("playing");
-    }
-
-    function startClipTimer() {
-      clearClipTimer();
-
-      clipTimer = setInterval(async () => {
-        secondsRemaining--;
-
-        if (secondsRemaining <= 0) {
-          secondsRemaining = 0;
-          updateTimer();
-
-          await pauseTrack();
-
-          setStatus("Fragment acabat. Revela la resposta!");
-          revealButton.disabled = false;
-
-          return;
-        }
-
-        updateTimer();
-
-      }, 1000);
-    }
-
-    // ==========================================
-    // SELECCIÓ ALEATÒRIA
-    // ==========================================
-
-    async function selectNextTrack() {
-      if (shuffledSongs.length === 0) {
-        createNewDeck();
-      }
-
-      currentTrack = shuffledSongs.pop();
-
-      resetAnswer();
-
-      playedCount++;
-      updateCounter();
-
-      secondsRemaining = CLIP_SECONDS;
-      updateTimer();
-
-      setStatus("Reproduint fragment...");
-
-      await playTrack(currentTrack);
-    }
-
-    // ==========================================
-    // BOTÓ PRINCIPAL
-    // ==========================================
-
-    async function handleMainButton() {
-      try {
-        playButton.disabled = true;
-
-        if (!accessToken || !deviceId) {
-          setStatus("Connecta Spotify i espera que estigui preparat.");
-          return;
-        }
-
-        // Primera cançó.
-        if (!currentTrack) {
-          await selectNextTrack();
-          playButton.textContent = "CANÇÓ EN CURS";
-          return;
-        }
-
-        // Si ja s'ha revelat la resposta, passem a la següent.
-        if (answerRevealed) {
-          if (shuffledSongs.length === 0) {
-            createNewDeck();
-            setStatus("Nou torn! Les cançons tornen a barrejar-se.");
-          }
-
-          await selectNextTrack();
-          playButton.textContent = "CANÇÓ EN CURS";
-          return;
-        }
-
-        setStatus("Primer has de revelar la resposta.");
-
-      } catch (error) {
-        console.error(error);
-        setStatus(error.message || "Error reproduint la cançó.");
-      } finally {
-        playButton.disabled = false;
-      }
-    }
-
-    // ==========================================
-    // REVELAR RESPOSTA
-    // ==========================================
-
-    async function revealAnswer() {
-      if (!currentTrack || answerRevealed) {
-        return;
-      }
-
-      const title = currentTrack.title;
-      const artist = currentTrack.artist;
-      const year = currentTrack.year;
-
-      if (!title || !artist || !year) {
-        setStatus("Falten dades de la cançó.");
-        return;
-      }
 
       await pauseTrack();
 
-      // Omplim els camps de la resposta.
-      answerTitle.textContent = title;
-      answerArtist.textContent = artist;
-      answerYear.textContent = String(year);
+      setStatus("Fragment acabat. Revela la resposta!");
+      revealButton.disabled=false;
+    }
+  },1000);
+}
 
-      // Fem visible el bloc de resposta.
-      answerEl.hidden = false;
-      answerEl.style.display = "block";
+// ==========================================
+// SEGÜENT CANÇÓ
+// ==========================================
 
-      answerRevealed = true;
-      revealButton.disabled = true;
+async function selectNextTrack(){
+  if(shuffledSongs.length===0){
+    createNewDeck();
+    setStatus("Nou torn! Cançons barrejades.");
+  }
 
-      playButton.textContent = "NOVA CANÇÓ";
-      playButton.disabled = false;
+  currentTrack=shuffledSongs.pop();
 
-      setStatus("Resposta revelada!");
+  resetAnswer();
 
-      // Comprovació addicional per evitar respostes buides.
-      console.log("Resposta:", {
-        title: answerTitle.textContent,
-        artist: answerArtist.textContent,
-        year: answerYear.textContent
-      });
+  playedCount++;
+  updateCounter();
+
+  secondsRemaining=CLIP_SECONDS;
+  updateTimer();
+
+  await playTrack(currentTrack);
+  setStatus("Escolta el fragment...");
+}
+
+async function handleMainButton(){
+  try{
+    playButton.disabled=true;
+
+    if(!accessToken||!deviceId){
+      setStatus("Connecta Spotify i espera que estigui preparat.");
+      return;
     }
 
-    // ==========================================
-    // INICI DE L'APLICACIÓ
-    // ==========================================
-
-    async function initializeApp() {
-      loadSavedTokens();
-
-      createNewDeck();
-      resetAnswer();
-      updateTimer();
-
-      const params = new URLSearchParams(
-        window.location.search
-      );
-
-      const code = params.get("code");
-      const error = params.get("error");
-
-      if (error) {
-        setStatus("Spotify ha rebutjat l'autorització.");
-        return;
-      }
-
-      if (code) {
-        try {
-          setStatus("Verificant connexió amb Spotify...");
-          await exchangeCodeForToken(code);
-        } catch (err) {
-          console.error(err);
-          setStatus("Error de connexió: " + err.message);
-          return;
-        }
-      }
-
-      if (accessToken) {
-        setStatus("Carregant reproductor de Spotify...");
-      }
-
-      loadSpotifySDK();
+    if(!currentTrack||answerRevealed){
+      await selectNextTrack();
+      playButton.textContent="CANÇÓ EN CURS";
+      return;
     }
 
-    initializeApp();
+    setStatus("Primer has de revelar la resposta.");
 
-  </script>
+  }catch(error){
+    console.error(error);
+    setStatus(error.message||"Error reproduint la cançó.");
+  }finally{
+    playButton.disabled=false;
+  }
+}
+
+// ==========================================
+// REVELAR RESPOSTA
+// ==========================================
+
+async function revealAnswer(){
+  if(!currentTrack||answerRevealed)return;
+
+  const title=currentTrack.title;
+  const artist=currentTrack.artist;
+  const year=currentTrack.year;
+
+  if(!title||!artist||!year){
+    setStatus("Falten dades de la cançó.");
+    return;
+  }
+
+  await pauseTrack();
+
+  answerTitle.textContent=title;
+  answerArtist.textContent=artist;
+  answerYear.textContent=String(year);
+
+  answerEl.hidden=false;
+  answerEl.style.display="block";
+
+  answerRevealed=true;
+  revealButton.disabled=true;
+
+  playButton.textContent="NOVA CANÇÓ";
+  playButton.disabled=false;
+
+  setStatus("Resposta revelada!");
+
+  console.log("Resposta:",title,artist,year);
+}
+
+// ==========================================
+// INICI
+// ==========================================
+
+async function initializeApp(){
+  loadSavedTokens();
+  createNewDeck();
+  resetAnswer();
+  updateTimer();
+
+  const params=new URLSearchParams(window.location.search);
+  const code=params.get("code");
+  const error=params.get("error");
+
+  if(error){
+    setStatus("Spotify ha rebutjat l'autorització.");
+    return;
+  }
+
+  if(code){
+    try{
+      setStatus("Verificant connexió amb Spotify...");
+      await exchangeCodeForToken(code);
+    }catch(err){
+      console.error(err);
+      setStatus("Error de connexió: "+err.message);
+      return;
+    }
+  }
+
+  if(accessToken){
+    setStatus("Carregant reproductor de Spotify...");
+  }
+
+  loadSpotifySDK();
+}
+
+initializeApp();
+</script>
 
 </body>
 </html>
