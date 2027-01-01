@@ -1,1 +1,276 @@
 
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HITSTER Party Edition</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif;text-align:center;padding:25px 18px}
+h1{font-size:42px;letter-spacing:4px;color:#1ed760;margin-top:35px}
+p{color:#aaa}
+.panel{background:#202020;border-radius:18px;padding:24px;margin:22px auto;max-width:420px}
+button{border:0;border-radius:30px;padding:16px 22px;margin:9px;width:100%;font-size:16px;font-weight:bold;background:#1ed760;color:#101010}
+button.secondary{background:#383838;color:white}
+#status{font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>HITSTER</h1>
+<p>PARTY EDITION · SPOTIFY</p>
+
+<div class="panel">
+  <h2>🎵 Cançó misteriosa</h2>
+  <h1 id="timer">00:10</h1>
+  <p id="status">Connecta el teu Spotify per començar.</p>
+  <button id="connect">CONNECTAR SPOTIFY</button>
+  <button id="play" class="secondary" disabled>▶ PROVAR CANÇÓ</button>
+  <button id="reveal" class="secondary">REVELAR RESPOSTA</button>
+  <div id="answer" hidden>
+    <h3>Never Gonna Give You Up</h3>
+    <p>Rick Astley · 1987</p>
+  </div>
+</div>
+
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+<script>
+const CLIENT_ID = "d295032a5f9d41788ef6cb090fd2290c";
+const REDIRECT_URI = "https://nauito.github.io/hitster-player/";
+const SCOPES = [
+  "streaming",
+  "user-read-email",
+  "user-read-private",
+  "user-modify-playback-state",
+  "user-read-playback-state"
+].join(" ");
+
+let player, deviceId, accessToken, expiresAt;
+
+const statusEl = document.getElementById("status");
+const playButton = document.getElementById("play");
+
+function status(message) {
+  statusEl.textContent = message;
+}
+
+function randomString(length) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  const values = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(values, v => chars[v % chars.length]).join("");
+}
+
+async function challenge(verifier) {
+  const data = new TextEncoder().encode(verifier);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function login() {
+  const verifier = randomString(64);
+  const state = randomString(24);
+  sessionStorage.setItem("verifier", verifier);
+  sessionStorage.setItem("oauth_state", state);
+
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    response_type: "code",
+    redirect_uri: REDIRECT_URI,
+    code_challenge_method: "S256",
+    code_challenge: await challenge(verifier),
+    state,
+    scope: SCOPES
+  });
+
+  location.href = "https://accounts.spotify.com/authorize?" + params;
+}
+
+async function exchangeCode(code) {
+  const verifier = sessionStorage.getItem("verifier");
+  const returnedState = new URLSearchParams(location.search).get("state");
+  const savedState = sessionStorage.getItem("oauth_state");
+
+  if (!verifier || !savedState || returnedState !== savedState) {
+    throw new Error("No s'ha pogut validar l'autorització.");
+  }
+
+  const response = await fetch("https://accounts.spotify.com/api/token", {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: new URLSearchParams({
+      client_id: CLIENT_ID,
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: REDIRECT_URI,
+      code_verifier: verifier
+    })
+  });
+
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error_description || data.error);
+
+  saveToken(data);
+  sessionStorage.removeItem("verifier");
+  sessionStorage.removeItem("oauth_state");
+  history.replaceState({}, "", REDIRECT_URI);
+}
+
+function saveToken(data) {
+  accessToken = data.access_token;
+  expiresAt = Date.now() + data.expires_in * 1000;
+  localStorage.setItem("spotify_token", accessToken);
+  localStorage.setItem("spotify_expiry", expiresAt);
+  if (data.refresh_token) localStorage.setItem("spotify_refresh", data.refresh_token);
+}
+
+async function getToken() {
+  if (accessToken && Date.now() < expiresAt - 60000) return accessToken;
+
+  const refresh = localStorage.getItem("spotify_refresh");
+  if (refresh) {
+    const response = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: {"Content-Type": "application/x-www-form-urlencoded"},
+      body: new URLSearchParams({
+        client_id: CLIENT_ID,
+        grant_type: "refresh_token",
+        refresh_token: refresh
+      })
+    });
+    const data = await response.json();
+    if (response.ok) {
+      saveToken(data);
+      return accessToken;
+    }
+  }
+
+  throw new Error("La sessió ha caducat. Torna a connectar Spotify.");
+}
+
+function initializePlayer() {
+  if (player || !accessToken) return;
+
+  player = new Spotify.Player({
+    name: "HITSTER Party Edition",
+    volume: 0.8,
+    getOAuthToken: async cb => {
+      try { cb(await getToken()); }
+      catch(e) { status(e.message); }
+    }
+  });
+
+  player.addListener("ready", ({device_id}) => {
+    deviceId = device_id;
+    status("Spotify connectat! Ja pots provar la reproducció.");
+    playButton.disabled = false;
+  });
+
+  player.addListener("not_ready", () => {
+    status("El reproductor s'ha desconnectat.");
+    playButton.disabled = true;
+  });
+
+  player.addListener("initialization_error", e => status(e.message));
+  player.addListener("authentication_error", e => status(e.message));
+  player.addListener("account_error", e => status(e.message));
+  player.addListener("playback_error", e => status(e.message));
+
+  player.connect();
+}
+
+async function playTest() {
+  try {
+    status("Preparant la cançó...");
+    await player.activateElement();
+
+    const token = await getToken();
+
+    const transfer = await fetch("https://api.spotify.com/v1/me/player", {
+      method: "PUT",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({device_ids: [deviceId], play: false})
+    });
+
+    if (!transfer.ok && transfer.status !== 204) {
+      throw new Error("No s'ha pogut activar el reproductor.");
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 1200));
+
+    const response = await fetch(
+      "https://api.spotify.com/v1/me/player/play?device_id=" + deviceId,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          uris: ["spotify:track:4uLU6hMCjMI75M1A2tKUQC"]
+        })
+      }
+    );
+
+    if (!response.ok && response.status !== 204) {
+      throw new Error("Spotify no ha pogut iniciar la cançó.");
+    }
+
+    status("Reproduint el fragment...");
+    let seconds = 10;
+    document.getElementById("timer").textContent = "00:10";
+
+    const interval = setInterval(() => {
+      seconds--;
+      document.getElementById("timer").textContent =
+        "00:" + String(seconds).padStart(2, "0");
+
+      if (seconds <= 0) {
+        clearInterval(interval);
+        player.pause();
+        status("Fragment acabat. Pots revelar la resposta.");
+      }
+    }, 1000);
+
+  } catch (error) {
+    status(error.message);
+  }
+}
+
+document.getElementById("connect").addEventListener("click", login);
+playButton.addEventListener("click", playTest);
+
+document.getElementById("reveal").addEventListener("click", () => {
+  document.getElementById("answer").hidden = false;
+});
+
+(async function start() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code");
+
+    if (params.get("error")) {
+      status("Has cancel·lat l'autorització de Spotify.");
+      return;
+    }
+
+    if (code) await exchangeCode(code);
+
+    accessToken = localStorage.getItem("spotify_token");
+    expiresAt = Number(localStorage.getItem("spotify_expiry") || 0);
+
+    if (accessToken) {
+      initializePlayer();
+      document.getElementById("connect").textContent = "TORNAR A CONNECTAR";
+      status("Connectant amb Spotify...");
+    }
+  } catch (error) {
+    status(error.message);
+  }
+})();
+</script>
+</body>
+</html>
